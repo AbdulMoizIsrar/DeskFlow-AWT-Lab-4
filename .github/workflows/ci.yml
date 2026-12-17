@@ -1,0 +1,47 @@
+name: DeskFlow checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  import:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.run_number == 1
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore verified project commits
+        run: |
+          echo '5b7dcd5ee8dec60ef46d55a17c4c315927d2fb2b3119599e46757804c2fb9894  DeskFlow.bundle' | sha256sum -c -
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git fetch ./DeskFlow.bundle main
+          git merge --no-commit --allow-unrelated-histories -s ours FETCH_HEAD
+          git checkout FETCH_HEAD -- . ':!.github'
+          git rm DeskFlow.bundle
+          git commit -m 'Restore DeskFlow application and original development history'
+          git push origin HEAD:main
+  verify:
+    needs: import
+    if: always() && needs.import.result != 'failure' && !cancelled()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.import.result == 'success' && 'main' || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Verify API and production build
+        run: |
+          npm run api &
+          curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:4000/api/v1/plans
+          npm run newman
+          npm run build
