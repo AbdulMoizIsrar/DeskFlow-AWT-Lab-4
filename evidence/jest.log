@@ -1,0 +1,18 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> test
+> jest --runInBand
+
+PASS tests/ui.test.tsx
+  ✓ status badge reads naturally (37 ms)
+  ✓ empty queue explains result (5 ms)
+  ✓ login rejects invalid email (69 ms)
+  ✓ registration requires company, name and long password (17 ms)
+  ✓ only admins see user management (4 ms)
+  ✓ ticket hook fetches filtered API data (61 ms)
+
+Test Suites: 1 passed, 1 total
+Tests:       6 passed, 6 total
+Snapshots:   0 total
+Time:        1.074 s
+Ran all test suites.

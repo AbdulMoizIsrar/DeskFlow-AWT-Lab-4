@@ -1,0 +1,672 @@
+{
+  "info": {
+    "name": "DeskFlow",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base",
+      "value": "http://127.0.0.1:4000/api/v1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Public plans",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/plans",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              "pm.test('Plans',()=>pm.expect(d.map(x=>x.name)).to.eql(['Free','Pro','Enterprise']))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "customer login",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"customer@acme.test\", \"password\": \"DeskFlow123!\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Refresh",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/refresh",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Open ticket",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/tickets",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Printer queue\", \"description\": \"Unable to print\", \"priority\": \"high\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "const d=pm.response.json();",
+              "pm.collectionVariables.set('tid',d.id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Filter",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/tickets?status=open&priority=high&search=Printer&page=1",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              "pm.test('Filtered',()=>pm.expect(d.items[0].id).to.eql(pm.collectionVariables.get('tid')))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comment",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/tickets/{{tid}}/comments",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"body\": \"Now offline\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "const d=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Read ticket",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/tickets/{{tid}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              "pm.test('Comment persisted',()=>pm.expect(d.comments[0].body).to.eql('Now offline'))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer denied",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403',()=>pm.response.to.have.status(403));",
+              "const d=pm.response.json();",
+              "pm.test('Error envelope',()=>pm.expect(d.error.code).to.eql(403))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customer status denied",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/tickets/{{tid}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"in_progress\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 403',()=>pm.response.to.have.status(403));",
+              "const d=pm.response.json();",
+              "pm.test('Error envelope',()=>pm.expect(d.error.code).to.eql(403))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create company",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/register",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"company\": \"Other\", \"name\": \"Owner\", \"email\": \"test-{{$guid}}@example.org\", \"password\": \"NewTest123!\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201',()=>pm.response.to.have.status(201));",
+              "const d=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tenant isolation",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/tickets/{{tid}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404',()=>pm.response.to.have.status(404));",
+              "const d=pm.response.json();",
+              "pm.test('Error envelope',()=>pm.expect(d.error.code).to.eql(404))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Empty tenant",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/stats",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              "pm.test('Empty',()=>pm.expect(d.open).to.eql(0))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "agent login",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"agent@acme.test\", \"password\": \"DeskFlow123!\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transition to closed",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/tickets/{{tid}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"closed\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409',()=>pm.response.to.have.status(409));",
+              "const d=pm.response.json();",
+              "pm.test('Error envelope',()=>pm.expect(d.error.code).to.eql(409))"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transition to in_progress",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/tickets/{{tid}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"in_progress\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transition to resolved",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/tickets/{{tid}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"resolved\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transition to closed",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/tickets/{{tid}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\": \"closed\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin login",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/login",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"admin@acme.test\", \"password\": \"DeskFlow123!\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Directory",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/users",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              "pm.collectionVariables.set('agent',d.find(x=>x.email==='agent@acme.test').id)"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Set role customer",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/users/{{agent}}/role",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"role\": \"customer\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Set role agent",
+      "request": {
+        "method": "PATCH",
+        "url": "{{base}}/users/{{agent}}/role",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"role\": \"agent\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "method": "POST",
+        "url": "{{base}}/auth/logout",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200',()=>pm.response.to.have.status(200));",
+              "const d=pm.response.json();",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Revoked session",
+      "request": {
+        "method": "GET",
+        "url": "{{base}}/tickets",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401',()=>pm.response.to.have.status(401));",
+              "const d=pm.response.json();",
+              "pm.test('Error envelope',()=>pm.expect(d.error.code).to.eql(401))"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

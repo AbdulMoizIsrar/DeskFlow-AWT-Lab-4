@@ -1,0 +1,17 @@
+services:
+  api:
+    image: node:24-alpine
+    working_dir: /srv
+    command: node backend/server.mjs
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./backend:/srv/backend:ro
+      - data:/data
+    environment:
+      DB_FILE: /data/desk.db
+      DEMO: ${DEMO:-true}
+      JWT_SECRET: ${JWT_SECRET:-}
+      SECURE_COOKIE: ${SECURE_COOKIE:-false}
+volumes:
+  data:
