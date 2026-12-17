@@ -351,6 +351,6 @@ createServer(async (req, res) => {
     console.error(e);
     if (!res.headersSent) fail(500, "Server error.");
   }
-}).listen(Number(env.PORT_API || 4000), () =>
+}).listen(Number(env.PORT_API || env.PORT || 4000), () =>
   console.log("DeskFlow API ready"),
 );
