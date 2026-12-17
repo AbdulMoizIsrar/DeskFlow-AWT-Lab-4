@@ -1,0 +1,14 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> e2e
+> playwright test
+
+
+Running 2 tests using 1 worker
+
+(node:67) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 tests/flow.spec.ts:8:1 › login, create a ticket and find it in the queue (2.2s)
+  ✓  2 tests/flow.spec.ts:18:1 › wrong password shows an inline error (847ms)
+
+  2 passed (4.0s)

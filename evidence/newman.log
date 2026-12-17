@@ -1,0 +1,131 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> newman
+> newman run tests/DeskFlow.json
+
+(node:45) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+DeskFlow
+
+→ Public plans
+  GET http://127.0.0.1:4000/api/v1/plans [200 OK, 405B, 38ms]
+  ✓  HTTP 200
+  ✓  Plans
+
+→ customer login
+  POST http://127.0.0.1:4000/api/v1/auth/login [200 OK, 707B, 59ms]
+  ✓  HTTP 200
+
+→ Refresh
+  POST http://127.0.0.1:4000/api/v1/auth/refresh [200 OK, 710B, 5ms]
+  ✓  HTTP 200
+
+→ Open ticket
+  POST http://127.0.0.1:4000/api/v1/tickets [201 Created, 201B, 3ms]
+  ✓  HTTP 201
+
+→ Filter
+  GET http://127.0.0.1:4000/api/v1/tickets?status=open&priority=high&search=Printer&page=1 [200 OK, 334B, 7ms]
+  ✓  HTTP 200
+  ✓  Filtered
+
+→ Comment
+  POST http://127.0.0.1:4000/api/v1/tickets/8/comments [201 Created, 204B, 3ms]
+  ✓  HTTP 201
+
+→ Read ticket
+  GET http://127.0.0.1:4000/api/v1/tickets/8 [200 OK, 387B, 3ms]
+  ✓  HTTP 200
+  ✓  Comment persisted
+
+→ Customer denied
+  GET http://127.0.0.1:4000/api/v1/users [403 Forbidden, 253B, 4ms]
+  ✓  HTTP 403
+  ✓  Error envelope
+
+→ Customer status denied
+  PATCH http://127.0.0.1:4000/api/v1/tickets/8 [403 Forbidden, 254B, 5ms]
+  ✓  HTTP 403
+  ✓  Error envelope
+
+→ Create company
+  POST http://127.0.0.1:4000/api/v1/auth/register [201 Created, 712B, 58ms]
+  ✓  HTTP 201
+
+→ Tenant isolation
+  GET http://127.0.0.1:4000/api/v1/tickets/8 [404 Not Found, 247B, 3ms]
+  ✓  HTTP 404
+  ✓  Error envelope
+
+→ Empty tenant
+  GET http://127.0.0.1:4000/api/v1/stats [200 OK, 238B, 3ms]
+  ✓  HTTP 200
+  ✓  Empty
+
+→ agent login
+  POST http://127.0.0.1:4000/api/v1/auth/login [200 OK, 707B, 54ms]
+  ✓  HTTP 200
+
+→ Transition to closed
+  PATCH http://127.0.0.1:4000/api/v1/tickets/8 [409 Conflict, 281B, 2ms]
+  ✓  HTTP 409
+  ✓  Error envelope
+
+→ Transition to in_progress
+  PATCH http://127.0.0.1:4000/api/v1/tickets/8 [200 OK, 319B, 2ms]
+  ✓  HTTP 200
+
+→ Transition to resolved
+  PATCH http://127.0.0.1:4000/api/v1/tickets/8 [200 OK, 316B, 2ms]
+  ✓  HTTP 200
+
+→ Transition to closed
+  PATCH http://127.0.0.1:4000/api/v1/tickets/8 [200 OK, 314B, 2ms]
+  ✓  HTTP 200
+
+→ admin login
+  POST http://127.0.0.1:4000/api/v1/auth/login [200 OK, 707B, 45ms]
+  ✓  HTTP 200
+
+→ Directory
+  GET http://127.0.0.1:4000/api/v1/users [200 OK, 401B, 2ms]
+  ✓  HTTP 200
+
+→ Set role customer
+  PATCH http://127.0.0.1:4000/api/v1/users/2/role [200 OK, 207B, 3ms]
+  ✓  HTTP 200
+
+→ Set role agent
+  PATCH http://127.0.0.1:4000/api/v1/users/2/role [200 OK, 204B, 1ms]
+  ✓  HTTP 200
+
+→ Logout
+  POST http://127.0.0.1:4000/api/v1/auth/logout [200 OK, 328B, 2ms]
+  ✓  HTTP 200
+
+→ Revoked session
+  GET http://127.0.0.1:4000/api/v1/tickets [401 Unauthorized, 248B, 2ms]
+  ✓  HTTP 401
+  ✓  Error envelope
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │               23 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │               23 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                0 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │               32 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 670ms                                     │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 1.62kB (approx)                          │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 13ms [min: 1ms, max: 59ms, s.d.: 20ms] │
+└───────────────────────────────────────────────────────────────┘
